@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Template - tollslist.site</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            opacity: 0; 
+            transition: opacity 300ms ease-in-out;
+        }
+        .page-fade-in { 
+            opacity: 1; 
+        }
+        .page-fade-out { 
+            opacity: 0; 
+        }
+        /* Extra styles for active link highlighting */
+        .active-nav-link {
+            color: #9333ea !important; /* purple-600 */
+            border-bottom: 2px solid #9333ea;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9333ea', // purple-600
+                        secondary: '#4f46e5', // indigo-600
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+
+    <!-- Global Navigation Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo -->
+                <a href="/" class="flex items-center gap-2 group">
+                    <div class="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-200 group-hover:scale-105 transition-transform">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    </div>
+                    <span class="font-black text-2xl text-purple-600 tracking-tight">tollslist<span class="text-gray-400 font-bold">.site</span></span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-6">
+                    <a href="/" class="nav-link text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-purple-600 py-2 transition-all">Home</a>
+                    <a href="paypal-fee-calculator.html" class="nav-link text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-purple-600 py-2 transition-all">PayPal Fee</a>
+                    <a href="cash-plus-calculator.html" class="nav-link text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-purple-600 py-2 transition-all">Cash Plus FEE</a>
+                    <a href="currency-converter.html" class="nav-link text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-purple-600 py-2 transition-all">Currency currency rate</a>
+                    <a href="p2p-secure-share.html" class="nav-link text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-purple-600 py-2 transition-all">P2P Share</a>
+                    <a href="bin-generator.html" class="nav-link text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-purple-600 py-2 transition-all">BIN Generator</a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-500 hover:text-purple-600 focus:outline-none p-2">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-100 py-4 px-4 space-y-2 shadow-xl">
+            <a href="/" class="block text-[11px] font-black uppercase tracking-widest text-gray-600 hover:bg-gray-50 hover:text-purple-600 px-4 py-3 rounded-xl transition-all">Home</a>
+            <a href="paypal-fee-calculator.html" class="block text-[11px] font-black uppercase tracking-widest text-gray-600 hover:bg-gray-50 hover:text-purple-600 px-4 py-3 rounded-xl transition-all">PayPal Fee</a>
+            <a href="cash-plus-calculator.html" class="block text-[11px] font-black uppercase tracking-widest text-gray-600 hover:bg-gray-50 hover:text-purple-600 px-4 py-3 rounded-xl transition-all">Cash Plus FEE</a>
+            <a href="currency-converter.html" class="block text-[11px] font-black uppercase tracking-widest text-gray-600 hover:bg-gray-50 hover:text-purple-600 px-4 py-3 rounded-xl transition-all">Currency currency rate</a>
+            <a href="p2p-secure-share.html" class="block text-[11px] font-black uppercase tracking-widest text-gray-600 hover:bg-gray-50 hover:text-purple-600 px-4 py-3 rounded-xl transition-all">P2P Share</a>
+            <a href="bin-generator.html" class="block text-[11px] font-black uppercase tracking-widest text-gray-600 hover:bg-gray-50 hover:text-purple-600 px-4 py-3 rounded-xl transition-all">BIN Generator</a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="content" class="min-h-screen bg-gray-50 py-10 md:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Tool content goes here -->
+            <div class="text-center space-y-8 animate-pulse">
+                <div class="inline-block bg-purple-100 text-purple-600 text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest">
+                    Placeholder Content
+                </div>
+                <h1 class="text-5xl md:text-7xl font-extrabold text-gray-900 tracking-tight">Main Content Area</h1>
+                <p class="text-lg text-gray-500 font-medium max-w-2xl mx-auto">This template is ready. Replace this div with the specific HTML code for your tool.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="bg-purple-700 text-white pt-24 pb-12 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
+                <!-- About Section -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        </div>
+                        <span class="font-black text-xl tracking-tight uppercase">tollslist<span class="text-white/30 font-bold">.site</span></span>
+                    </div>
+                    <p class="text-sm font-medium text-white/70 leading-relaxed">
+                        Free, secure, and client-side web tools. We process everything in your browser, ensuring your data never leaves your device.
+                    </p>
+                </div>
+
+                <!-- Financial Tools -->
+                <div class="space-y-6">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-white/40">Financial Tools</h4>
+                    <ul class="space-y-3">
+                        <li><a href="paypal-fee-calculator.html" class="text-sm font-bold text-white/80 hover:text-white transition-colors">PayPal Fee Calculator</a></li>
+                        <li><a href="cash-plus-calculator.html" class="text-sm font-bold text-white/80 hover:text-white transition-colors">Cash Plus FEE Calculator</a></li>
+                        <li><a href="currency-converter.html" class="text-sm font-bold text-white/80 hover:text-white transition-colors">Currency currency rate</a></li>
+                    </ul>
+                </div>
+
+                <!-- Web Tools -->
+                <div class="space-y-6">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-white/40">Web Tools</h4>
+                    <ul class="space-y-3">
+                        <li><a href="p2p-secure-share.html" class="text-sm font-bold text-white/80 hover:text-white transition-colors">P2P Share</a></li>
+                        <li><a href="bin-generator.html" class="text-sm font-bold text-white/80 hover:text-white transition-colors">BIN Generator</a></li>
+                        <li><a href="/" class="text-sm font-bold text-white/80 hover:text-white transition-colors">Home Dashboard</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal/Credits -->
+                <div class="space-y-6">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-white/40">Privacy First</h4>
+                    <p class="text-xs font-medium text-white/60 italic leading-relaxed">
+                        No accounts. No cookies. No tracking. <br>Just pure performance and privacy.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bottom Footer -->
+            <div class="pt-12 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">
+                    © 2026 tollslist.site — All rights reserved.
+                </div>
+                <div class="flex items-center gap-6">
+                    <span class="text-[9px] font-black bg-white/10 px-3 py-1 rounded-full uppercase text-white/60 tracking-widest">v2.0.4 Stable</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Vanilla JS Logic -->
+    <script>
+        // Smooth Page Entry
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply fade-in initially
+            document.body.classList.add('page-fade-in');
+
+            // Highlight Active Link in Header
+            const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const href = link.getAttribute('href');
+                const linkFile = href === '/' ? 'index.html' : href;
+                if (currentPath === linkFile) {
+                    link.classList.add('active-nav-link');
+                }
+            });
+
+            // Mobile Menu Toggle
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+
+            // Smooth Page Departure (Intercept all <a> tag clicks)
+            document.querySelectorAll('a').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    const targetUrl = this.href;
+
+                    // Only intercept internal links (excluding IDs or external domains)
+                    if (href && !href.startsWith('#') && targetUrl.includes(window.location.host)) {
+                        e.preventDefault();
+                        
+                        // Apply fade-out animation
+                        document.body.classList.remove('page-fade-in');
+                        document.body.classList.add('page-fade-out');
+
+                        // Wait for transition duration (300ms) before navigating
+                        setTimeout(() => {
+                            window.location.href = targetUrl;
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // Ensure links work if back button is pressed (Firefox/Safari logic)
+        window.onpageshow = function(event) {
+            if (event.persisted) {
+                document.body.classList.remove('page-fade-out');
+                document.body.classList.add('page-fade-in');
+            }
+        };
+    </script>
+</body>
+</html>
