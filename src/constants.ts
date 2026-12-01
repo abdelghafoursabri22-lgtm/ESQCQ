@@ -131,4 +131,23 @@ export const TEXT_EXTRACTOR_FAQ = [
   }
 ];
 
+export const DOMAIN_TEXT_TOOLKIT_FAQ = [
+  {
+    question: "What can I do with the Domain & Text Toolkit?",
+    answer: "Domain & Text Toolkit combines five client-side utilities into one workspace: extracting domains, URLs, and emails from raw text; cleaning and validating domain lists (including root-domain extraction and CSV/JSON/Markdown export); deduplicating, sorting, and filtering lines; running plain or RegExp find-and-replace; and applying text case and cleanup transformations."
+  },
+  {
+    question: "Does any of my text or domain data leave my browser?",
+    answer: "No. All extraction, validation, sorting, formatting, and file downloads run 100% locally inside your browser. No domains, URLs, emails, or text snippets are ever sent to external servers."
+  },
+  {
+    question: "How does Domain Cleaner handle malformed or duplicate entries?",
+    answer: "Domain Cleaner parses each line, strips protocols, ports, paths, and optional www prefixes, validates TLD and hostname syntax, removes duplicates if enabled, and reports the exact count of skipped malformed entries so you can inspect them without polluting your clean output."
+  },
+  {
+    question: "Can I chain multiple operations together?",
+    answer: "Yes. After running an operation, click 'Use as Input' in the results header to move the processed output back into the input pane, then run another operation such as sorting, adding https:// prefixes, or exporting to TXT."
+  }
+];
+
 

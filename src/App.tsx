@@ -20,7 +20,8 @@ import {
   LayoutGrid,
   Sparkles,
   Link2,
-  FileText
+  FileText,
+  Layers
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
@@ -31,11 +32,12 @@ import BinGenerator from './components/BinGenerator';
 import Authenticator from './components/Authenticator';
 import FileShare from './components/FileShare';
 import TextExtractor from './components/TextExtractor';
+import DomainTextToolkit from './components/DomainTextToolkit';
 import Home from './components/Home';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfService from './components/TermsOfService';
 import FAQ from './components/FAQ';
-import { FAQ_ITEMS, CASH_PLUS_FAQ, CURRENCY_FAQ, BIN_GENERATOR_FAQ, AUTHENTICATOR_FAQ, FILE_SHARE_FAQ, TEXT_EXTRACTOR_FAQ } from './constants';
+import { FAQ_ITEMS, CASH_PLUS_FAQ, CURRENCY_FAQ, BIN_GENERATOR_FAQ, AUTHENTICATOR_FAQ, FILE_SHARE_FAQ, TEXT_EXTRACTOR_FAQ, DOMAIN_TEXT_TOOLKIT_FAQ } from './constants';
 
 export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -83,6 +85,10 @@ export default function App() {
     { name: 'Text Extractor & Replace', path: '/text-extractor.html', icon: <FileText className="w-4 h-4" /> },
   ];
 
+  const textDomainLinks = [
+    { name: 'Domain & Text Toolkit', path: '/domain-text-toolkit.html', icon: <Layers className="w-4 h-4" /> },
+  ];
+
   const legalLinks = [
     { name: 'Privacy Policy', path: '/privacy-policy.html', icon: <Info className="w-4 h-4" /> },
     { name: 'Terms of Service', path: '/terms-of-service.html', icon: <BookOpen className="w-4 h-4" /> },
@@ -96,6 +102,7 @@ export default function App() {
     { name: '2FA TOTP Token Authenticator', path: '/2fa-authenticator.html', desc: 'Generate high-security TOTP codes locally only', category: 'Security & Dev' },
     { name: 'P2P Share', path: '/file-transfer.html', desc: 'Instant direct text and file sharing between devices', category: 'Security & Dev' },
     { name: 'Text Extractor & Replace', path: '/text-extractor.html', desc: 'Extract domains, emails, URLs from raw text and do fast find & replace operations with undo/redo', category: 'Security & Dev' },
+    { name: 'Domain & Text Toolkit', path: '/domain-text-toolkit.html', desc: 'Unified workspace to extract, clean, validate domains, deduplicate, sort, find & replace, and export TXT', category: 'Text & Domain Tools' },
     { name: 'Privacy Guidelines Policy', path: '/privacy-policy.html', desc: 'In-browser data standards and tracking statement', category: 'Information' },
     { name: 'Terms of Use Guidelines', path: '/terms-of-service.html', desc: 'Usage restrictions and browser execution bounds', category: 'Information' },
   ];
@@ -163,7 +170,17 @@ export default function App() {
       faq: TEXT_EXTRACTOR_FAQ,
       faqTitle: "Text Extractor & Replace Help",
       badge: "100% SECURE CLIENT-SIDE UTILITY",
-      component: <TextExtractor />
+      component: <TextExtractor />,
+      layout: 'split' as const,
+    },
+    '/domain-text-toolkit.html': {
+      title: <>Domain & Text <span className="text-purple-600 italic">Toolkit</span></>,
+      description: "Unified browser workspace to extract domains, URLs, and emails, clean and validate domain lists, deduplicate, sort, run find & replace, and export results as TXT.",
+      faq: DOMAIN_TEXT_TOOLKIT_FAQ,
+      faqTitle: "Domain & Text Toolkit Guide",
+      badge: "TEXT & DOMAIN TOOLS",
+      component: <DomainTextToolkit />,
+      layout: 'wide' as const,
     }
   };
 
@@ -259,7 +276,33 @@ export default function App() {
             </div>
           </div>
 
-          {/* Group 3: Legal reference links */}
+          {/* Group 3: Text & Domain Tools */}
+          <div className="space-y-1">
+            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider px-3 block">
+              TEXT & DOMAIN TOOLS
+            </span>
+            <div className="space-y-1 mt-2">
+              {textDomainLinks.map((link) => {
+                const isActive = location.pathname === link.path;
+                return (
+                  <Link 
+                    key={link.path}
+                    to={link.path}
+                    className={`flex items-center gap-3 px-3 py-2 text-xs font-semibold rounded-lg transition-colors ${
+                      isActive 
+                      ? 'bg-purple-50 text-purple-600' 
+                      : 'text-gray-600 hover:bg-gray-100 hover:text-purple-600'
+                    }`}
+                  >
+                    <span className="shrink-0">{link.icon}</span>
+                    <span className="truncate">{link.name}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Group 4: Legal reference links */}
           <div className="space-y-1">
             <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider px-3 block">
               Legal Info
@@ -369,6 +412,25 @@ export default function App() {
                   <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider px-3 block">Security & Dev</span>
                   <div className="space-y-1 mt-1.5">
                     {devSecurityLinks.map((link) => (
+                      <Link 
+                        key={link.path}
+                        to={link.path}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className={`flex items-center gap-3 px-3 py-2 text-xs font-semibold rounded-lg ${
+                          location.pathname === link.path ? 'bg-purple-50 text-purple-600' : 'text-gray-600 hover:bg-gray-100'
+                        }`}
+                      >
+                        {link.icon}
+                        <span className="truncate">{link.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider px-3 block">TEXT & DOMAIN TOOLS</span>
+                  <div className="space-y-1 mt-1.5">
+                    {textDomainLinks.map((link) => (
                       <Link 
                         key={link.path}
                         to={link.path}
@@ -511,60 +573,91 @@ export default function App() {
               <Route path="/privacy-policy.html" element={<PrivacyPolicy />} />
               <Route path="/terms-of-service.html" element={<TermsOfService />} />
               
-              {Object.entries(toolContent).map(([path, data]) => (
-                <Route 
-                  key={path} 
-                  path={path} 
-                  element={
-                    <div className="space-y-12 animate-fade-in">
-                      <motion.div 
-                        key={location.pathname}
-                        className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"
-                        initial={{ opacity: 0, scale: 0.98 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <div className="lg:col-span-5 space-y-6 lg:pt-4">
-                          <div className="inline-flex items-center gap-1.5 bg-purple-50 text-purple-600 text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest border border-purple-100/40">
-                            <Zap className="w-3.5 h-3.5" /> {data.badge}
-                          </div>
-                          
-                          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
-                            {data.title}
-                          </h1>
-                          
-                          <p className="text-sm text-gray-500 font-medium leading-relaxed">
-                            {data.description}
-                          </p>
-                          
-                          <div className="flex items-center gap-4 pt-2">
-                            <div className="flex -space-x-2">
-                              {[1, 2].map(i => (
-                                <div key={i} className="w-8 h-8 rounded-full border border-white bg-purple-100/50 flex items-center justify-center text-[9px] font-bold text-purple-500">
-                                  {path === '/bin-generator.html' ? 'DEV' : 'JS'}
+              {Object.entries(toolContent).map(([path, data]) => {
+                const isWide = 'layout' in data && data.layout === 'wide';
+                return (
+                  <Route 
+                    key={path} 
+                    path={path} 
+                    element={
+                      <div className="space-y-12 animate-fade-in">
+                        {isWide ? (
+                          <motion.div
+                            key={location.pathname}
+                            className="space-y-6"
+                            initial={{ opacity: 0, scale: 0.99 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.3 }}
+                          >
+                            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                              <div className="space-y-3 max-w-2xl">
+                                <div className="inline-flex items-center gap-1.5 bg-purple-50 text-purple-600 text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest border border-purple-100/40">
+                                  <Zap className="w-3.5 h-3.5" /> {data.badge}
                                 </div>
-                              ))}
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                                  {data.title}
+                                </h1>
+                                <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                                  {data.description}
+                                </p>
+                              </div>
                             </div>
-                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                              Trusted by millions globally
-                            </p>
-                          </div>
-                        </div>
 
-                        {/* Interactive custom state tool view rendering */}
-                        <div className="lg:col-span-7 bg-white border border-gray-200 rounded-2xl shadow-xs p-6">
-                          {data.component}
+                            <div className="bg-white border border-gray-200 rounded-2xl shadow-xs p-5 md:p-6">
+                              {data.component}
+                            </div>
+                          </motion.div>
+                        ) : (
+                          <motion.div 
+                            key={location.pathname}
+                            className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"
+                            initial={{ opacity: 0, scale: 0.98 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.3 }}
+                          >
+                            <div className="lg:col-span-5 space-y-6 lg:pt-4">
+                              <div className="inline-flex items-center gap-1.5 bg-purple-50 text-purple-600 text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest border border-purple-100/40">
+                                <Zap className="w-3.5 h-3.5" /> {data.badge}
+                              </div>
+                              
+                              <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                                {data.title}
+                              </h1>
+                              
+                              <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                                {data.description}
+                              </p>
+                              
+                              <div className="flex items-center gap-4 pt-2">
+                                <div className="flex -space-x-2">
+                                  {[1, 2].map(i => (
+                                    <div key={i} className="w-8 h-8 rounded-full border border-white bg-purple-100/50 flex items-center justify-center text-[9px] font-bold text-purple-500">
+                                      {path === '/bin-generator.html' ? 'DEV' : 'JS'}
+                                    </div>
+                                  ))}
+                                </div>
+                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                                  Trusted by millions globally
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Interactive custom state tool view rendering */}
+                            <div className="lg:col-span-7 bg-white border border-gray-200 rounded-2xl shadow-xs p-6">
+                              {data.component}
+                            </div>
+                          </motion.div>
+                        )}
+                        
+                        {/* FAQ associated content listing section */}
+                        <div className="pt-10 border-t border-gray-200">
+                          <FAQ items={data.faq} title={data.faqTitle} />
                         </div>
-                      </motion.div>
-                      
-                      {/* FAQ associated content listing section */}
-                      <div className="pt-10 border-t border-gray-200">
-                        <FAQ items={data.faq} title={data.faqTitle} />
                       </div>
-                    </div>
-                  } 
-                />
-              ))}
+                    } 
+                  />
+                );
+              })}
             </Routes>
           </div>
 
