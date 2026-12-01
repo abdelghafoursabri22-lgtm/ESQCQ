@@ -5,9 +5,21 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { RefreshCcw, Calculator as CalcIcon, Info, Share2, Download } from 'lucide-react';
-import html2canvas from 'html2canvas';
-import { Tooltip } from './ui/Tooltip';
+import {
+  RefreshCcw,
+  Info,
+  Image as ImageIcon,
+  AlertCircle,
+  Wallet,
+} from 'lucide-react';
+import { ToolInputPanel, ToolResultsPanel, ResultActions } from './ui/ToolShell';
+import { useToast } from './ui/ToastProvider';
+import {
+  buildDatedFilename,
+  formatShareBlock,
+  toCsvContent,
+  toJsonContent,
+} from '../utils/resultActions';
 
 export default function CashPlusCalculator() {
   const [amount, setAmount] = useState<string>('');
@@ -17,8 +29,12 @@ export default function CashPlusCalculator() {
     receive: number;
   } | null>(null);
 
-  const [isSharing, setIsSharing] = useState(false);
+  const [isSharingImage, setIsSharingImage] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
+  const { showToast } = useToast();
+
+  const parsedAmount = parseFloat(amount);
+  const hasValidationError = amount.trim() !== '' && (isNaN(parsedAmount) || parsedAmount <= 0);
 
   const calculateFee = (val: number): number => {
     if (val <= 0) return 0;
@@ -40,25 +56,72 @@ export default function CashPlusCalculator() {
       return;
     }
     const fee = calculateFee(val);
-    
+
     setResults({
       fee,
       total: val + fee,
-      receive: val
+      receive: val,
     });
   };
 
+  useEffect(() => {
+    calculate();
+  }, [amount]);
+
   const handleReset = () => {
     setAmount('');
+    setResults(null);
+  };
+
+  const getFormattedSummary = () => {
+    if (!results) return '';
+    return formatShareBlock('Cash Plus National Transfer Fee', [
+      { label: 'Amount to Send', value: `${results.receive.toFixed(2)} DH` },
+      { label: 'Transfer Fee', value: `${results.fee.toFixed(2)} DH` },
+      { label: 'Total Cost for Sender', value: `${results.total.toFixed(2)} DH` },
+      { label: 'Recipient Receives', value: `${results.receive.toFixed(2)} DH` },
+    ]);
+  };
+
+  const getCsvExport = () => {
+    if (!results) return '';
+    return toCsvContent(
+      ['Amount to Send (DH)', 'Transfer Fee (DH)', 'Total Cost for Sender (DH)', 'Recipient Receives (DH)'],
+      [
+        [
+          results.receive.toFixed(2),
+          results.fee.toFixed(2),
+          results.total.toFixed(2),
+          results.receive.toFixed(2),
+        ],
+      ]
+    );
+  };
+
+  const getJsonExport = () => {
+    if (!results) return '';
+    return toJsonContent({
+      tool: 'Cash Plus FEE Calculator',
+      currency: 'MAD (DH)',
+      generatedAt: new Date().toISOString(),
+      input: {
+        amountDh: Number(results.receive.toFixed(2)),
+      },
+      results: {
+        transferFeeDh: Number(results.fee.toFixed(2)),
+        totalCostForSenderDh: Number(results.total.toFixed(2)),
+        recipientReceivesDh: Number(results.receive.toFixed(2)),
+      },
+    });
   };
 
   const downloadImage = async () => {
-    if (!resultRef.current || isSharing) return;
-    setIsSharing(true);
-    
+    if (!resultRef.current || isSharingImage || !results) return;
+    setIsSharingImage(true);
+
     try {
-      // Small delay to ensure no layout shifts or active transitions
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const { default: html2canvas } = await import('html2canvas');
 
       const canvas = await html2canvas(resultRef.current, {
         backgroundColor: '#ffffff',
@@ -66,14 +129,12 @@ export default function CashPlusCalculator() {
         logging: false,
         useCORS: true,
         allowTaint: true,
-        foreignObjectRendering: false // Often more stable
+        foreignObjectRendering: false,
       });
-      
-      const image = canvas.toDataURL('image/png', 1.0);
-      
-      const fileName = `cash-plus-${amount || 'result'}.png`;
 
-      // Try Web Share API first
+      const image = canvas.toDataURL('image/png', 1.0);
+      const fileName = `cash-plus-${parsedAmount.toFixed(2)}-dh.png`;
+
       if (navigator.share && navigator.canShare) {
         const parts = image.split(',');
         const mime = parts[0].match(/:(.*?);/)?.[1] || 'image/png';
@@ -85,151 +146,247 @@ export default function CashPlusCalculator() {
         }
         const blob = new Blob([u8arr], { type: mime });
         const file = new File([blob], fileName, { type: mime });
-        
+
         const shareData = {
           files: [file],
-          title: 'Cash Plus Fee - TollsList.site',
-          text: `Calculation for ${amount} DH on TollsList.site`
+          title: 'Cash Plus Fee - ToolsList.site',
+          text: `Calculation for ${parsedAmount.toFixed(2)} DH on ToolsList.site`,
         };
 
         if (navigator.canShare(shareData)) {
           try {
             await navigator.share(shareData);
-            setIsSharing(false);
+            showToast('success', 'Calculation image shared.');
+            setIsSharingImage(false);
             return;
           } catch (err) {
-            console.error('Share failed:', err);
-            // Don't return, fallback to download
+            if (err instanceof Error && err.name === 'AbortError') {
+              setIsSharingImage(false);
+              return;
+            }
           }
         }
       }
 
-      // Fallback: Manual Download
       const link = document.createElement('a');
       link.href = image;
       link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    } catch (error) {
-      console.error('Error generating image:', error);
+      showToast('success', `Saved ${fileName}`);
+    } catch {
+      showToast('error', 'Failed to generate result image.');
     } finally {
-      setIsSharing(false);
+      setIsSharingImage(false);
     }
   };
 
-  useEffect(() => {
-    calculate();
-  }, [amount]);
-
   return (
-    <div className="w-full flex flex-col">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Left Side: Inputs */}
-        <div className="space-y-4">
-          <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Amount to Send (DH)</label>
-            <Tooltip content="Enter the amount you wish to transfer via Cash Plus" className="w-full">
-              <div className="relative w-full">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">DH</span>
-                <input 
-                  type="number" 
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl py-2 px-4 pl-12 text-lg font-bold focus:ring-2 focus:ring-purple-200 outline-none transition-all"
-                />
-              </div>
-            </Tooltip>
-          </div>
-          
-          <div className="p-3.5 bg-purple-50 rounded-xl border border-purple-100 transition-colors">
-             <p className="text-[9px] font-bold text-primary uppercase tracking-wider mb-0.5 flex items-center gap-1">
-               <Info className="w-3.5 h-3.5" /> Note
-             </p>
-             <p className="text-[9px] text-gray-600 font-medium">The fee is calculated based on Cash Plus FEE national transfer rates and is charged to the sender.</p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 pt-1">
-            <Tooltip content="Reset amount and calculation" className="w-full">
-              <button 
-                onClick={handleReset}
-                className="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-2.5 rounded-xl uppercase tracking-tight text-xs transition-all active:scale-95 flex items-center justify-center gap-2"
-              >
-                <RefreshCcw className="w-3.5 h-3.5" />
-                Reset
-              </button>
-            </Tooltip>
-          </div>
-        </div>
-
-        {/* Right Side: Results */}
-        <div className="flex flex-col gap-4">
-          <div 
-            ref={resultRef}
-            className="bg-gray-50 rounded-2xl p-4.5 flex flex-col justify-between border border-gray-100 min-h-[220px] relative transition-colors duration-300"
-          >
-            <motion.div
-              key={amount}
-              initial={{ opacity: 0.8 }}
-              animate={{ opacity: 1 }}
-              className="h-full flex flex-col justify-between space-y-3"
+    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Left: Inputs */}
+      <div className="lg:col-span-5">
+        <ToolInputPanel
+          title="Transfer Amount"
+          description="Enter the national transfer amount in Moroccan Dirhams (DH)."
+        >
+          <div className="space-y-1.5">
+            <label
+              htmlFor="cashplus-amount"
+              className="block text-xs font-bold text-[#101B35]"
             >
-              <div>
-                <div className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">Transfer Fee</div>
-                <div className="text-2xl font-black text-secondary">
-                  {results ? `${results.fee.toFixed(2)} DH` : '-- DH'}
+              Amount to Send (DH)
+            </label>
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[#64748B] pointer-events-none">
+                DH
+              </span>
+              <input
+                id="cashplus-amount"
+                type="number"
+                min="0"
+                step="0.01"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="e.g. 500"
+                className={`w-full bg-white border rounded-xl py-2.5 pl-11 pr-4 text-base font-bold text-[#101B35] placeholder:text-slate-300 focus:outline-none focus:ring-2 transition-all tabular-nums ${
+                  hasValidationError
+                    ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+                    : 'border-slate-200 focus:border-[#1765D8] focus:ring-blue-100'
+                }`}
+              />
+            </div>
+            {hasValidationError ? (
+              <p className="flex items-center gap-1.5 text-xs font-medium text-red-600 pt-0.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>Please enter an amount greater than 0 DH.</span>
+              </p>
+            ) : (
+              <p className="text-[11px] text-[#64748B]">
+                Above 10,000 DH applies the 0.67% tier rate.
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-4 gap-2 pt-1">
+            {[200, 500, 2000, 5000].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setAmount(String(preset))}
+                className="py-1.5 px-2 rounded-lg bg-white border border-slate-200 hover:border-[#1765D8]/60 hover:text-[#1765D8] text-xs font-semibold text-[#64748B] transition-colors cursor-pointer tabular-nums"
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={!amount}
+            className="w-full py-2.5 px-4 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-[#64748B] hover:text-[#101B35] text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 cursor-pointer"
+          >
+            <RefreshCcw className="w-3.5 h-3.5" />
+            <span>Reset Amount</span>
+          </button>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-[#1765D8] shrink-0 mt-0.5" />
+            <p className="text-[11px] text-[#64748B] leading-relaxed">
+              The transfer fee is calculated using Cash Plus national Morocco brackets and is paid by the sender at transfer time.
+            </p>
+          </div>
+        </ToolInputPanel>
+      </div>
+
+      {/* Right: Results */}
+      <div className="lg:col-span-7">
+        <ToolResultsPanel
+          title="Transfer Cost Summary"
+          hasResults={Boolean(results)}
+          emptyState={
+            <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-2.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#F3F6FB] text-[#1765D8] flex items-center justify-center">
+                <Wallet className="w-5 h-5" />
+              </div>
+              <p className="text-sm font-bold text-[#101B35]">Enter an amount in DH to calculate fees</p>
+              <p className="text-xs text-[#64748B] max-w-sm leading-relaxed">
+                Instantly inspect the Cash Plus fee bracket, total sender payment, and exact recipient payout.
+              </p>
+            </div>
+          }
+          actions={
+            <ResultActions
+              hasResults={Boolean(results)}
+              getCopyText={getFormattedSummary}
+              shareTitle="Cash Plus Fee Calculation — ToolsList.site"
+              getShareText={getFormattedSummary}
+              exports={[
+                {
+                  format: 'txt',
+                  label: 'Download TXT',
+                  filename: buildDatedFilename('cash-plus-fee', 'txt'),
+                  getContent: getFormattedSummary,
+                },
+                {
+                  format: 'csv',
+                  label: 'Download CSV',
+                  filename: buildDatedFilename('cash-plus-fee', 'csv'),
+                  getContent: getCsvExport,
+                },
+                {
+                  format: 'json',
+                  label: 'Download JSON',
+                  filename: buildDatedFilename('cash-plus-fee', 'json'),
+                  getContent: getJsonExport,
+                },
+              ]}
+              extraActions={
+                <button
+                  type="button"
+                  onClick={downloadImage}
+                  disabled={isSharingImage}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#A020F0]/50 text-[#101B35] hover:text-[#A020F0] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[38px] disabled:opacity-50"
+                >
+                  {isSharingImage ? (
+                    <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <ImageIcon className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isSharingImage ? 'Generating...' : 'Save PNG'}</span>
+                </button>
+              }
+              onClear={handleReset}
+              clearLabel="Clear Results"
+            />
+          }
+        >
+          {results && (
+            <motion.div
+              ref={resultRef}
+              key={amount}
+              initial={{ opacity: 0.7 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
+              className="space-y-4 bg-white rounded-xl"
+            >
+              {/* Primary Highlight */}
+              <div className="bg-[#080F35] text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300 block">
+                    Total Cost for Sender
+                  </span>
+                  <div className="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-1">
+                    {results.total.toFixed(2)} <span className="text-lg font-semibold text-blue-200">DH</span>
+                  </div>
+                  <p className="text-xs text-slate-300 mt-1">
+                    Principal amount + national transfer fee
+                  </p>
+                </div>
+                <div className="sm:text-right border-t sm:border-t-0 sm:border-l border-white/15 pt-3 sm:pt-0 sm:pl-5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
+                    Fee Share
+                  </span>
+                  <span className="text-lg font-extrabold text-white tabular-nums">
+                    {((results.fee / results.receive) * 100).toFixed(2)}%
+                  </span>
                 </div>
               </div>
-              
-              <div className="border-t border-gray-200/50 my-1 transition-colors"></div>
-              
-              <div>
-                <div className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">Total Cost for Sender</div>
-                <div className="text-2xl font-black text-secondary">
-                  {results ? `${results.total.toFixed(2)} DH` : '-- DH'}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="bg-[#F3F6FB] border border-slate-200/80 rounded-xl p-4">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block">
+                    Transfer Fee
+                  </span>
+                  <div className="text-2xl font-extrabold text-[#A020F0] tabular-nums mt-1">
+                    {results.fee.toFixed(2)} DH
+                  </div>
+                  <p className="text-[11px] text-[#64748B] mt-1">
+                    Applied national Cash Plus bracket
+                  </p>
                 </div>
-                <div className="text-[8px] text-gray-400 mt-0.5 uppercase font-bold tracking-tighter transition-colors">Amount + Fee</div>
-              </div>
-              
-              <div className="border-t border-gray-200/50 my-1 transition-colors"></div>
-              
-              <div>
-                <div className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">Recipient Receives</div>
-                <div className="text-2xl font-black text-secondary">
-                  {results ? `${results.receive.toFixed(2)} DH` : '-- DH'}
+
+                <div className="bg-[#F3F6FB] border border-slate-200/80 rounded-xl p-4">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block">
+                    Recipient Receives
+                  </span>
+                  <div className="text-2xl font-extrabold text-[#1765D8] tabular-nums mt-1">
+                    {results.receive.toFixed(2)} DH
+                  </div>
+                  <p className="text-[11px] text-[#64748B] mt-1">
+                    Full amount collected at agency
+                  </p>
                 </div>
-                <div className="text-[8px] text-gray-400 mt-0.5 uppercase font-bold tracking-tighter transition-colors">Gross amount in DH</div>
               </div>
-              
-              <div className="mt-2 pt-2 border-t border-gray-200/30 flex justify-between items-center transition-colors">
-                <span className="text-[9px] font-black uppercase tracking-widest text-primary/40">TOLLSLIST.SITE</span>
-                <span className="text-[8px] font-bold uppercase text-gray-300">Cash Plus Results</span>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span>TOOLSLIST.SITE</span>
+                <span>Cash Plus Fee Summary</span>
               </div>
             </motion.div>
-          </div>
-
-          <Tooltip content="Share or download this calculation as an image" className="w-full" position="bottom">
-            <button
-              onClick={downloadImage}
-              disabled={isSharing}
-              className="w-full bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white font-black py-2.5 rounded-xl uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 active:scale-95 shadow-xs disabled:opacity-50"
-            >
-              {isSharing ? (
-                <>
-                  <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
-                  Generating...
-                </>
-              ) : (
-                <>
-                  <Download className="w-3.5 h-3.5" />
-                  <Share2 className="w-3.5 h-3.5" />
-                  Share Result as Image
-                </>
-              )}
-            </button>
-          </Tooltip>
-        </div>
+          )}
+        </ToolResultsPanel>
       </div>
     </div>
   );

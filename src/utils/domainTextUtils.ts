@@ -499,11 +499,12 @@ export function findAndReplaceText(
     replace: string;
     caseSensitive: boolean;
     wholeWord: boolean;
-    useRegex: boolean;
+    useRegex?: boolean;
+    replaceAll?: boolean;
   }
 ): { output: string; count: number; error?: string } {
   if (!params.find) {
-    return { output: text, count: 0, error: 'Please enter a search query in the "Find" field.' };
+    return { output: text, count: 0, error: 'Please enter text to find.' };
   }
 
   let pattern = params.find;
@@ -514,7 +515,8 @@ export function findAndReplaceText(
     pattern = `\\b(?:${pattern})\\b`;
   }
 
-  const flags = params.caseSensitive ? 'g' : 'gi';
+  const shouldReplaceAll = params.replaceAll !== false;
+  const flags = `${shouldReplaceAll ? 'g' : ''}${params.caseSensitive ? '' : 'i'}`;
   try {
     const regex = new RegExp(pattern, flags);
     let count = 0;
@@ -531,9 +533,109 @@ export function findAndReplaceText(
     return {
       output: text,
       count: 0,
-      error: err instanceof Error ? `Invalid regular expression: ${err.message}` : 'Invalid search pattern.',
+      error: err instanceof Error ? `Invalid search pattern: ${err.message}` : 'Invalid search pattern.',
     };
   }
+}
+
+export interface AddHttpsResult {
+  output: string;
+  processedCount: number;
+  addedCount: number;
+  preservedCount: number;
+  duplicatesRemoved: number;
+  invalidLines: string[];
+}
+
+export function addHttpsToDomains(
+  text: string,
+  options: {
+    removeDuplicates: boolean;
+    preserveExistingProtocols?: boolean;
+  }
+): AddHttpsResult {
+  const preserveProtocols = options.preserveExistingProtocols !== false;
+  const lines = text.split(/\r?\n/);
+  const results: string[] = [];
+  const seen = new Set<string>();
+  const invalidLines: string[] = [];
+  let addedCount = 0;
+  let preservedCount = 0;
+  let duplicatesRemoved = 0;
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) continue;
+
+    // Reject entries containing internal whitespace
+    if (/\s/.test(trimmed)) {
+      invalidLines.push(trimmed);
+      continue;
+    }
+
+    const hasHttpProtocol = /^https?:\/\//i.test(trimmed);
+    const hasOtherScheme = !hasHttpProtocol && /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed);
+
+    if (hasOtherScheme || (!hasHttpProtocol && trimmed.includes('@'))) {
+      invalidLines.push(trimmed);
+      continue;
+    }
+
+    let finalEntry = '';
+    let candidateForValidation = '';
+
+    if (hasHttpProtocol) {
+      if (preserveProtocols) {
+        finalEntry = trimmed;
+      } else {
+        finalEntry = trimmed.replace(/^http:\/\//i, 'https://');
+      }
+      candidateForValidation = finalEntry;
+    } else {
+      const withoutLeadingSlashes = trimmed.replace(/^\/+/, '');
+      finalEntry = `https://${withoutLeadingSlashes}`;
+      candidateForValidation = finalEntry;
+    }
+
+    let isValid = false;
+    try {
+      const parsed = new URL(candidateForValidation);
+      const host = parsed.hostname.replace(/\.$/, '');
+      isValid = isValidDomain(host);
+    } catch {
+      isValid = false;
+    }
+
+    if (!isValid) {
+      invalidLines.push(trimmed);
+      continue;
+    }
+
+    if (options.removeDuplicates) {
+      const dedupeKey = finalEntry.toLowerCase();
+      if (seen.has(dedupeKey)) {
+        duplicatesRemoved++;
+        continue;
+      }
+      seen.add(dedupeKey);
+    }
+
+    if (hasHttpProtocol) {
+      preservedCount++;
+    } else {
+      addedCount++;
+    }
+    results.push(finalEntry);
+  }
+
+  return {
+    output: results.join('\n'),
+    processedCount: results.length,
+    addedCount,
+    preservedCount,
+    duplicatesRemoved,
+    invalidLines,
+  };
 }
 
 export type TextTransformAction =
