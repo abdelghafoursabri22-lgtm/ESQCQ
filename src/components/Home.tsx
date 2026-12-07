@@ -751,7 +751,11 @@ export default function Home() {
                   <Link to="/domain-text-toolkit.html" className="font-semibold text-[#1765D8] hover:underline">
                     Extract Domains From Text
                   </Link>{' '}
-                  workspace to run multi-line find and replace, isolate domains, URLs, or emails, and add HTTPS to domain lists in your browser.
+                  workspace for multi-line find &amp; replace and bulk HTTPS formatting, or use our{' '}
+                  <Link to="/email-extractor.html" className="font-semibold text-[#1765D8] hover:underline">
+                    Free Email Extractor
+                  </Link>{' '}
+                  to pull deduplicated email lists from any text or HTML snippet.
                 </p>
               </div>
             </div>

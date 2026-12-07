@@ -14,6 +14,7 @@ import {
   AUTHENTICATOR_FAQ,
   FILE_SHARE_FAQ,
   DOMAIN_TEXT_TOOLKIT_FAQ,
+  EMAIL_EXTRACTOR_FAQ,
 } from '../constants';
 
 const ROUTE_FAQS: Record<string, { question: string; answer: string }[]> = {
@@ -24,6 +25,7 @@ const ROUTE_FAQS: Record<string, { question: string; answer: string }[]> = {
   '/2fa-authenticator.html': AUTHENTICATOR_FAQ,
   '/file-transfer.html': FILE_SHARE_FAQ,
   '/domain-text-toolkit.html': DOMAIN_TEXT_TOOLKIT_FAQ,
+  '/email-extractor.html': EMAIL_EXTRACTOR_FAQ,
 };
 
 function upsertMetaTag(attr: 'name' | 'property', key: string, content: string): void {

@@ -31,6 +31,7 @@ import {
   AUTHENTICATOR_FAQ,
   FILE_SHARE_FAQ,
   DOMAIN_TEXT_TOOLKIT_FAQ,
+  EMAIL_EXTRACTOR_FAQ,
 } from './constants';
 import { TOOLS_CATALOG, TOOL_CATEGORIES } from './data/toolsCatalog';
 import { SEO_ROUTES } from './data/seoConfig';
@@ -43,6 +44,7 @@ const BinGenerator = lazy(() => import('./components/BinGenerator'));
 const Authenticator = lazy(() => import('./components/Authenticator'));
 const FileShare = lazy(() => import('./components/FileShare'));
 const DomainTextToolkit = lazy(() => import('./components/DomainTextToolkit'));
+const EmailExtractor = lazy(() => import('./components/EmailExtractor'));
 import {
   recordRecentToolId,
   searchToolsGrouped,
@@ -251,6 +253,20 @@ export default function App() {
       processingMode: 'Runs Locally in Browser',
       isLocalOnly: true,
       component: <DomainTextToolkit />,
+      layout: 'split' as const,
+    },
+    '/email-extractor.html': {
+      toolId: 'email-extractor',
+      title: 'Free Email Extractor',
+      description:
+        'Extract valid email addresses from plain text, URLs, and HTML snippets locally, remove duplicates, and export extracted-emails.txt.',
+      faq: EMAIL_EXTRACTOR_FAQ,
+      faqTitle: 'Email Extractor FAQ',
+      categoryId: 'text-domain' as const,
+      categoryName: 'Text & Domain Tools',
+      processingMode: 'Runs Locally in Browser',
+      isLocalOnly: true,
+      component: <EmailExtractor />,
       layout: 'split' as const,
     },
   };

@@ -118,4 +118,15 @@ export const TOOLS_CATALOG: ToolCatalogItem[] = [
     isLocalOnly: true,
     keywords: ['domain', 'toolkit', 'extract', 'replace', 'https', 'txt', 'url'],
   },
+  {
+    id: 'email-extractor',
+    name: 'Email Extractor',
+    path: '/email-extractor.html',
+    categoryId: 'text-domain',
+    categoryLabel: 'TEXT & DOMAIN TOOLS',
+    shortDesc: 'Extract valid email addresses from text, URLs, or HTML snippets, remove duplicates, and export TXT.',
+    processingMode: 'Local Browser',
+    isLocalOnly: true,
+    keywords: ['email', 'extractor', 'extract emails', 'email list', 'deduplicate', 'txt', 'addresses'],
+  },
 ];

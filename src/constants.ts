@@ -131,4 +131,22 @@ export const DOMAIN_TEXT_TOOLKIT_FAQ = [
   }
 ];
 
+export const EMAIL_EXTRACTOR_FAQ = [
+  {
+    question: "How does the Free Email Extractor work?",
+    answer: "Paste any plain text, copied website content, URLs, domain lists, or HTML snippets into the workspace and click Extract Emails. The tool scans your text locally, removes duplicate addresses while keeping the original order of first appearance, and displays the cleaned email list inside the same workspace."
+  },
+  {
+    question: "Are duplicate email addresses removed automatically?",
+    answer: "Yes. Duplicate email addresses are removed automatically using case-insensitive matching while preserving the first occurrence's formatting and order. You can also see both Total emails found and Unique emails in the statistics bar."
+  },
+  {
+    question: "Can I restore my original pasted text after extracting emails?",
+    answer: "Yes. Click the 'Restore original input' link right above the textarea whenever you want to bring back your exact original text."
+  },
+  {
+    question: "Is my pasted text or extracted email list uploaded to a server?",
+    answer: "No. All email matching, deduplication, clipboard copying, and extracted-emails.txt downloads happen 100% locally in your browser without uploading, transmitting, or storing your data."
+  }
+];
 

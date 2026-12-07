@@ -44,6 +44,7 @@ export interface RouteSeoEntry {
   ogType: 'website' | 'article';
   robots: string;
   pageKind: 'home' | 'tool' | 'legal';
+  schemaType?: 'WebApplication' | 'SoftwareApplication';
   applicationCategory?: string;
   categoryName?: string;
   guide?: ToolSeoGuide;
@@ -577,6 +578,11 @@ export const SEO_ROUTES: Record<string, RouteSeoEntry> = {
       ],
       relatedLinks: [
         {
+          path: '/email-extractor.html',
+          anchorText: 'Extract Email Addresses from Text',
+          context: 'Pull unique email lists from messy text or HTML and download as TXT.',
+        },
+        {
           path: '/file-transfer.html',
           anchorText: 'Share Cleaned Lists via P2P Share',
           context: 'Transfer exported domain lists or snippets across devices.',
@@ -586,10 +592,77 @@ export const SEO_ROUTES: Record<string, RouteSeoEntry> = {
           anchorText: 'Generate Sandbox Test BINs',
           context: 'Create PIPE, CSV, or JSON developer test fixtures locally.',
         },
+      ],
+    },
+  },
+  '/email-extractor.html': {
+    path: '/email-extractor.html',
+    title: 'Free Email Extractor – Extract Email Addresses from Text | TollsList.site',
+    description:
+      'Extract email addresses from any text instantly. Remove duplicates, copy results, and download email lists for free. No registration required.',
+    h1: 'Free Email Extractor',
+    primaryKeyword: 'Email Extractor',
+    secondaryKeywords: [
+      'Free Email Extractor',
+      'Extract Email Addresses from Text',
+      'Email Address Extractor Online',
+      'Remove Duplicate Emails',
+      'Download Email List TXT',
+    ],
+    ogType: 'website',
+    robots: 'index, follow, max-image-preview:large',
+    pageKind: 'tool',
+    schemaType: 'SoftwareApplication',
+    applicationCategory: 'UtilitiesApplication',
+    categoryName: 'Text & Domain Tools',
+    guide: {
+      introHeading: 'Extract Clean Email Lists From Any Text Locally in Seconds',
+      introText:
+        'This Free Email Extractor pulls valid email addresses out of unstructured paragraphs, copied web pages, HTML snippets, URLs, and domain lists directly inside your browser. Duplicate addresses are automatically removed while preserving their original order of first appearance.',
+      howItWorksHeading: 'How to Extract Email Addresses Step by Step',
+      howItWorksText:
+        'Everything runs client-side in your browser memory—no text is uploaded, transmitted, or stored externally:',
+      steps: [
+        'Paste plain text, copied website content, URLs, domain lists, or HTML source code into the workspace textarea.',
+        'Click "Extract Emails" to replace the workspace content with the extracted, deduplicated email addresses (one per line).',
+        'Review the live statistics bar showing Total emails found, Unique emails, and Total characters, or click "Restore original input" to return to your raw text.',
+        'Click "Copy Results" to copy one email per line or "Download TXT" to save extracted-emails.txt directly to your device.',
+      ],
+      examples: [
+        {
+          label: 'Extracting from mixed HTML and copied prose',
+          input: 'Contact <a href="mailto:Support@Example.com">Support</a>, sales@company.org, or support@example.com for details.',
+          output: 'Support@Example.com\nsales@company.org',
+          note: 'Duplicates are removed case-insensitively while preserving the order of first appearance.',
+        },
+        {
+          label: 'Ignoring non-email assets and invalid formats',
+          input: 'logo@2x.png, react@18.2.0, bad..email@domain.com, hello@münchen.de',
+          output: 'hello@münchen.de',
+          note: 'Asset filenames, package versions, and malformed dots are filtered out automatically.',
+        },
+      ],
+      limitationsHeading: 'Matching Scope & Verification Notice',
+      limitations: [
+        'Extraction validates syntax structure (local part, @ separator, domain labels, and valid TLD) rather than checking whether an inbox actively receives mail.',
+        'Quoted local parts with spaces (e.g., "john doe"@example.com) or obfuscated text like "user [at] domain [dot] com" are not altered or guessed.',
+        'All extraction happens inside your browser tab; very large multi-megabyte files may perform smoother when processed in smaller batches.',
+      ],
+      relatedLinks: [
+        {
+          path: '/domain-text-toolkit.html',
+          anchorText: 'Extract Domains & Add HTTPS',
+          context: 'Extract domains or URLs, run find & replace, and prepend HTTPS to domain lists.',
+        },
+        {
+          path: '/file-transfer.html',
+          anchorText: 'Share Extracted Lists via P2P Share',
+          context: 'Send your cleaned email or text snippets across devices quickly.',
+        },
         {
           path: '/paypal-fee-calculator.html',
-          anchorText: 'Calculate PayPal Fees',
-          context: 'Estimate freelance transaction fees and invoice amounts.',
+          anchorText: 'Calculate PayPal Invoice Fees',
+          context: 'Estimate net payouts and invoice totals when billing clients.',
         },
       ],
     },
@@ -657,24 +730,35 @@ export function buildStructuredDataForRoute(
   }
 
   if (entry.pageKind === 'tool') {
-    const schemas: Record<string, unknown>[] = [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: entry.h1,
-        url: canonicalUrl,
-        description: entry.description,
-        applicationCategory: entry.applicationCategory || 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        browserRequirements: 'Requires JavaScript',
-        isAccessibleForFree: true,
-        inLanguage: 'en',
-        publisher: {
-          '@type': 'Organization',
-          name: SITE_NAME,
-          url: `${SITE_URL}/`,
-        },
+    const appType = entry.schemaType || 'WebApplication';
+    const appSchema: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': appType,
+      name: entry.h1,
+      url: canonicalUrl,
+      description: entry.description,
+      applicationCategory: entry.applicationCategory || 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      inLanguage: 'en',
+      publisher: {
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: `${SITE_URL}/`,
       },
+    };
+
+    if (appType === 'SoftwareApplication') {
+      appSchema.offers = {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      };
+    }
+
+    const schemas: Record<string, unknown>[] = [
+      appSchema,
       {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',

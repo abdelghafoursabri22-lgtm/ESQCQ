@@ -7,6 +7,7 @@ import {
   Lock,
   ArrowRightLeft,
   Layers,
+  Mail,
 } from 'lucide-react';
 
 export function getToolIcon(id: string, className = 'w-5 h-5') {
@@ -23,6 +24,8 @@ export function getToolIcon(id: string, className = 'w-5 h-5') {
       return <Lock className={className} />;
     case 'p2p-share':
       return <ArrowRightLeft className={className} />;
+    case 'email-extractor':
+      return <Mail className={className} />;
     case 'domain-text-toolkit':
     default:
       return <Layers className={className} />;
